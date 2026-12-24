@@ -2,7 +2,7 @@
 
 Predicts how likely a telecom customer is to leave, explains why, and works out whether a retention offer is worth its cost.
 
-**Live demo:** ADD_YOUR_STREAMLIT_LINK · **API docs:** ADD_YOUR_RENDER_LINK/docs
+**Live demo:** https://dhruv-churn-predictor.streamlit.app
 
 ![App screenshot](docs/screenshot.png)
 
