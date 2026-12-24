@@ -1,0 +1,67 @@
+{
+  "model": "Logistic Regression",
+  "customers": 7043,
+  "train": 5634,
+  "test": 1409,
+  "churn_rate": 0.265,
+  "baseline_accuracy": 0.735,
+  "roc_auc": 0.839,
+  "brier": 0.139,
+  "comparison": {
+    "Baseline (always 'stays')": {
+      "cv_auc": 0.5,
+      "cv_auc_std": 0.0
+    },
+    "Logistic Regression": {
+      "cv_auc": 0.845,
+      "cv_auc_std": 0.012
+    },
+    "Random Forest": {
+      "cv_auc": 0.846,
+      "cv_auc_std": 0.009
+    },
+    "Gradient Boosting": {
+      "cv_auc": 0.847,
+      "cv_auc_std": 0.011
+    }
+  },
+  "assumptions": {
+    "offer_cost": 50,
+    "save_rate": 0.3,
+    "customer_value": 600
+  },
+  "default_threshold": {
+    "threshold": 0.5,
+    "accuracy": 0.796,
+    "precision": 0.636,
+    "recall": 0.545,
+    "f1": 0.587,
+    "confusion_matrix": [
+      [
+        918,
+        117
+      ],
+      [
+        170,
+        204
+      ]
+    ]
+  },
+  "business_threshold": {
+    "threshold": 0.278,
+    "accuracy": 0.747,
+    "precision": 0.516,
+    "recall": 0.765,
+    "f1": 0.616,
+    "confusion_matrix": [
+      [
+        767,
+        268
+      ],
+      [
+        88,
+        286
+      ]
+    ]
+  }
+}
