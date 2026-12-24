@@ -1,54 +1,67 @@
-# Customer Churn Prediction — Machine Learning
+# Customer Churn Prediction
 
-## About the Project
-End-to-end machine learning project to predict customer churn using the Telco Customer Churn dataset. Trained and compared multiple ML models to identify which customers are likely to leave the service.
+Predicts how likely a telecom customer is to leave, explains why, and works out whether a retention offer is worth its cost.
 
-## Tech Stack (Tools)
-- Python (Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn)
-- Machine Learning: Random Forest, Logistic Regression, Decision Tree
-- Jupyter Notebook / VS Code
-- Dataset: Telco Customer Churn (Kaggle)
+**Live demo:** ADD_YOUR_STREAMLIT_LINK · **API docs:** ADD_YOUR_RENDER_LINK/docs
 
-## Key Insights (Main Findings)
-- Random Forest achieved 86.2% accuracy with AUC-ROC of 0.91
-- Month-to-month contract customers churn at 42% — highest risk group
-- 2-year contract customers churn at only 3%
-- Top churn driver: Tenure (months) — longer customers stay less likely to churn
-- Senior citizens have 2x higher churn rate than non-seniors
-- High monthly charges consistently linked to higher churn probability
+![App screenshot](docs/screenshot.png)
 
-## Project Structure
-```
-Project2_Churn_Prediction/
-│
-├── data/
-│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
-│
-├── scripts/
-│   ├── data_prep.py
-│   ├── churn_model.py
-│   └── evaluation.py
-│
-└── README.md
-```
+## Results
 
-## How to Run
-```bash
-pip install pandas numpy scikit-learn matplotlib seaborn
-python scripts/data_prep.py
-python scripts/churn_model.py
-python scripts/evaluation.py
-```
+Measured on 1,409 test customers that were not used for training.
 
-## Model Results
-| Model | Accuracy | F1 Score | AUC-ROC |
+| Cut-off | Accuracy | Precision | Recall |
 |---|---|---|---|
-| Random Forest | 86.2% | 0.84 | 0.91 |
-| Logistic Regression | 80.8% | 0.79 | 0.85 |
-| Decision Tree | 77.4% | 0.75 | 0.79 |
+| 50% (default) | 79.6% | 63.6% | 54.5% |
+| 27.8% (break-even for the example offer) | 74.7% | 51.6% | 76.5% |
 
-## Dataset
-Download from Kaggle: [Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+- ROC-AUC on the test set: **0.84**
+- Always guessing "stays" already gives 73.5% accuracy, so accuracy alone is misleading here.
+- With the example assumptions ($50 offer, 30% save rate, $600 customer value), targeting by risk gives a net benefit of $23,780 on the test customers. Contacting everyone loses $3,130.
 
----
-**Author:** Dhruv Galani | TU Chemnitz | [LinkedIn](https://www.linkedin.com/in/dhruvgalani)
+| Model | ROC-AUC (5-fold CV on training data) |
+|---|---|
+| Logistic Regression (used) | 0.845 ± 0.012 |
+| Random Forest | 0.846 ± 0.009 |
+| Gradient Boosting | 0.847 ± 0.011 |
+
+The three models are practically tied, so the project uses the simplest one to explain.
+
+## What the data shows
+
+- Month-to-month customers churn at 43%, two-year customers at 3%.
+- Senior citizens churn at 42%, other customers at 24%.
+
+## How it works
+
+| Path | Purpose |
+|---|---|
+| `churn/data.py` | Loading and cleaning |
+| `churn/model.py` | Prediction, SHAP values, break-even logic |
+| `train.py` | Model comparison, training, evaluation |
+| `app.py` | Streamlit app |
+| `api.py` | FastAPI service, packaged with `Dockerfile` |
+| `tests/` | Tests for data, model, API and app, run by GitHub Actions |
+
+For a linear model, the SHAP value of a column is `coef * (value - mean)`. The app computes this directly, and a test checks it against the `shap` library.
+
+## Run it
+
+Needs Python 3.13.
+
+```bash
+pip install -r requirements-dev.txt
+python train.py
+pytest
+streamlit run app.py
+uvicorn api:app --reload
+```
+
+## Limits
+
+- The dataset is a fictional sample with no dates, so the model is not tested on future customers.
+- The offer cost, save rate and customer value are example assumptions.
+- SHAP values describe patterns in the data, not causes.
+
+**Data:** [Telco Customer Churn (Kaggle)](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+**Author:** Dhruv Galani, TU Chemnitz
